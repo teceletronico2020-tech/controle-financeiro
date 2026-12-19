@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório por Período - RM_Reparotech</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#0b1120] text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-[#090d16]/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
+          R$
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold leading-tight">Relatório por Período</h1>
+          <p class="text-xs text-slate-400">RM_Reparotech</p>
+        </div>
+      </div>
+
+      <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium transition">
+        ← Voltar ao App
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Filtro de Datas -->
+    <section class="bg-[#111827] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-200">Filtrar por intervalo de datas</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Escolha qualquer data de início e fim (mesmo mês ou meses/anos diferentes).</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="btnMesAtual" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">
+            Mês atual
+          </button>
+          <button type="button" id="btnAnoAtual" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition">
+            Ano atual
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div>
+          <label for="dataInicio" class="block text-xs text-slate-400 mb-1">Data de início</label>
+          <input type="date" id="dataInicio" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="dataFim" class="block text-xs text-slate-400 mb-1">Data de fim</label>
+          <input type="date" id="dataFim" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-500" />
+        </div>
+        <button type="button" id="btnFiltrar" class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm py-2 px-4 transition">
+          Filtrar
+        </button>
+        <button type="button" id="btnLimpar" class="w-full rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-sm py-2 px-4 transition">
+          Limpar filtro
+        </button>
+      </div>
+
+      <p id="statusFiltro" class="text-xs text-slate-400"></p>
+    </section>
+
+    <!-- Resumo do Período -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Saldo do Período</p>
+        <p id="cardSaldo" class="text-2xl font-bold mt-2 text-white">R$ 0,00</p>
+        <p class="text-xs text-slate-500 mt-1">Entradas menos saídas filtradas</p>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-emerald-400">Entradas</p>
+        <p id="cardEntradas" class="text-2xl font-bold mt-2 text-emerald-400">R$ 0,00</p>
+        <p id="qtdEntradas" class="text-xs text-slate-500 mt-1">0 lançamentos</p>
+      </div>
+
+      <div class="bg-[#111827] border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-rose-400">Saídas</p>
+        <p id="cardSaidas" class="text-2xl font-bold mt-2 text-rose-400">R$ 0,00</p>
+        <p id="qtdSaidas" class="text-xs text-slate-500 mt-1">0 lançamentos</p>
+      </div>
+    </section>
+
+    <!-- Alocação do Período -->
+    <section class="bg-[#111827] border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">Alocação das Entradas do Período</h2>
+          <p class="text-xs text-slate-400">Calculada apenas sobre as entradas dentro do filtro.</p>
+        </div>
+        <span id="badgePercentuais" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">50/30/20%</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-4">
+          <div class="flex items-center justify-between text-xs text-blue-400 mb-1">
+            <span>Contas / Essenciais</span>
+            <span id="pctContasLabel">50%</span>
+          </div>
+          <p id="valContas" class="text-lg font-bold text-white">R$ 0,00</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-4">
+          <div class="flex items-center justify-between text-xs text-emerald-400 mb-1">
+            <span>Investimentos</span>
+            <span id="pctInvestLabel">30%</span>
+          </div>
+          <p id="valInvest" class="text-lg font-bold text-white">R$ 0,00</p>
+        </div>
+
+        <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-4">
+          <div class="flex items-center justify-between text-xs text-amber-400 mb-1">
+            <span>Reserva de Emergência</span>
+            <span id="pctReservaLabel">20%</span>
+          </div>
+          <p id="valReserva" class="text-lg font-bold text-white">R$ 0,00</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de Lançamentos Filtrados -->
+    <section class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold">Lançamentos do Período</h2>
+          <p id="resumoTabela" class="text-xs text-slate-400">Mostrando 0 registros</p>
+        </div>
+        <button type="button" id="btnExportarCSV" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-medium transition">
+          Exportar CSV (Excel)
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-900/80 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-4 py-3">Data</th>
+              <th class="px-4 py-3">Tipo</th>
+              <th class="px-4 py-3">Descrição</th>
+              <th class="px-4 py-3 text-right">Valor</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaCorpo" class="divide-y divide-slate-800/70">
+            <tr>
+              <td colspan="4" class="px-4 py-8 text-center text-slate-500 text-sm">
+                Nenhum lançamento encontrado.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const fmtBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    let todosLancamentos = [];
+    let lancamentosFiltrados = [];
+    let percentuais = { contas: 50, invest: 30, reserva: 20 };
+
+    function normalizarData(valor) {
+      if (!valor) return '';
+      const s = String(valor).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+        const [d, m, a] = s.split('/');
+        return `${a}-${m}-${d}`;
+      }
+      return s;
+    }
+
+    function formatarDataBR(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}/.test(iso)) return iso || '-';
+      const [a, m, d] = iso.slice(0, 10).split('-');
+      return `${d}/${m}/${a}`;
+    }
+
+    function carregarDados() {
+      const chaves = ['controle_nutricional_v2', ...Object.keys(localStorage)];
+      const chavesUnicas = [...new Set(chaves)];
+      let lista = [];
+
+      for (const chave of chavesUnicas) {
+        const raw = localStorage.getItem(chave);
+        if (!raw) continue;
+        try {
+          const parsed = JSON.parse(raw);
+
+          if (Array.isArray(parsed)) {
+            if (parsed.some(i => i && typeof i === 'object' && ('valor' in i || 'amount' in i || 'value' in i))) {
+              lista = parsed;
+              break;
+            }
+          } else if (parsed && typeof parsed === 'object') {
+            if (parsed.percentuais || parsed.allocations || parsed.ratios) {
+              const p = parsed.percentuais || parsed.allocations || parsed.ratios;
+              percentuais = {
+                contas: Number(p.contas ?? p.bills ?? p.essentials ?? 50),
+                invest: Number(p.invest ?? p.investimentos ?? p.investments ?? 30),
+                reserva: Number(p.reserva ?? p.emergency ?? 20)
+              };
+            }
+            const possiveisArrays = ['transactions', 'lancamentos', 'entries', 'items', 'registros', 'dados'];
+            for (const prop of possiveisArrays) {
+              if (Array.isArray(parsed[prop])) {
+                lista = parsed[prop];
+                break;
+              }
+            }
+            if (lista.length > 0) break;
+          }
+        } catch (e) {}
+      }
+
+      todosLancamentos = lista.map((item) => {
+        const tipoRaw = String(item.type || item.tipo || '').toLowerCase();
+        const isSaida = tipoRaw.includes('saida') || tipoRaw.includes('saída') || tipoRaw.includes('expense') || tipoRaw.includes('out') || tipoRaw.includes('despesa');
+        return {
+          data: normalizarData(item.date || item.data || item.createdAt || ''),
+          tipo: isSaida ? 'saida' : 'entrada',
+          descricao: item.description || item.descricao || item.desc || item.nome || '(Sem descrição)',
+          valor: Math.abs(Number(item.amount ?? item.valor ?? item.value ?? 0)) || 0
+        };
+      }).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+      document.getElementById('pctContasLabel').textContent = `${percentuais.contas}%`;
+      document.getElementById('pctInvestLabel').textContent = `${percentuais.invest}%`;
+      document.getElementById('pctReservaLabel').textContent = `${percentuais.reserva}%`;
+      document.getElementById('badgePercentuais').textContent = `${percentuais.contas}/${percentuais.invest}/${percentuais.reserva}%`;
+    }
+
+    function aplicarFiltro() {
+      const inicio = document.getElementById('dataInicio').value;
+      const fim = document.getElementById('dataFim').value;
+
+      lancamentosFiltrados = todosLancamentos.filter((item) => {
+        if (inicio && item.data < inicio) return false;
+        if (fim && item.data > fim) return false;
+        return true;
+      });
+
+      const statusEl = document.getElementById('statusFiltro');
+      if (inicio || fim) {
+        statusEl.textContent = `Filtro ativo: ${inicio ? formatarDataBR(inicio) : 'início'} até ${fim ? formatarDataBR(fim) : 'hoje'} (${lancamentosFiltrados.length} de ${todosLancamentos.length} registros).`;
+      } else {
+        statusEl.textContent = `Sem filtro de data: exibindo todos os ${todosLancamentos.length} registros salvos.`;
+      }
+
+      renderizar();
+    }
+
+    function renderizar() {
+      let totalEntradas = 0;
+      let totalSaidas = 0;
+      let qEnt = 0;
+      let qSai = 0;
+
+      for (const item of lancamentosFiltrados) {
+        if (item.tipo === 'entrada') {
+          totalEntradas += item.valor;
+          qEnt++;
+        } else {
+          totalSaidas += item.valor;
+          qSai++;
+        }
+      }
+
+      const saldo = totalEntradas - totalSaidas;
+
+      document.getElementById('cardSaldo').textContent = fmtBRL.format(saldo);
+      document.getElementById('cardEntradas').textContent = fmtBRL.format(totalEntradas);
+      document.getElementById('cardSaidas').textContent = fmtBRL.format(totalSaidas);
+      document.getElementById('qtdEntradas').textContent = `${qEnt} ${qEnt === 1 ? 'lançamento' : 'lançamentos'}`;
+      document.getElementById('qtdSaidas').textContent = `${qSai} ${qSai === 1 ? 'lançamento' : 'lançamentos'}`;
+
+      document.getElementById('valContas').textContent = fmtBRL.format(totalEntradas * (percentuais.contas / 100));
+      document.getElementById('valInvest').textContent = fmtBRL.format(totalEntradas * (percentuais.invest / 100));
+      document.getElementById('valReserva').textContent = fmtBRL.format(totalEntradas * (percentuais.reserva / 100));
+
+      document.getElementById('resumoTabela').textContent = `Mostrando ${lancamentosFiltrados.length} ${lancamentosFiltrados.length === 1 ? 'registro' : 'registros'}`;
+
+      const tbody = document.getElementById('tabelaCorpo');
+      if (lancamentosFiltrados.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="px-4 py-8 text-center text-slate-500 text-sm">
+              Nenhum lançamento encontrado neste período.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lancamentosFiltrados.map((item) => {
+        const isEnt = item.tipo === 'entrada';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-4 py-3 whitespace-nowrap text-slate-300">${formatarDataBR(item.data)}</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-xs font-medium ${isEnt ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}">
+                ${isEnt ? 'Entrada' : 'Saída'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-slate-200">${item.descricao.replace(/</g, '&lt;')}</td>
+            <td class="px-4 py-3 text-right font-medium whitespace-nowrap ${isEnt ? 'text-emerald-400' : 'text-rose-400'}">
+              ${isEnt ? '+' : '-'} ${fmtBRL.format(item.valor)}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportarCSV() {
+      const fmtNum = (n) => n.toFixed(2).replace('.', ',');
+      const linhas = ['Data;Tipo;Descrição;Valor (R$);Contas (R$);Investimentos (R$);Reserva de Emergência (R$)'];
+
+      for (const item of lancamentosFiltrados) {
+        const isEnt = item.tipo === 'entrada';
+        const c = isEnt ? item.valor * (percentuais.contas / 100) : 0;
+        const i = isEnt ? item.valor * (percentuais.invest / 100) : 0;
+        const r = isEnt ? item.valor * (percentuais.reserva / 100) : 0;
+        const desc = `"${String(item.descricao).replace(/"/g, '""')}"`;
+        linhas.push(`${formatarDataBR(item.data)};${isEnt ? 'Entrada' : 'Saída'};${desc};${fmtNum(item.valor)};${fmtNum(c)};${fmtNum(i)};${fmtNum(r)}`);
+      }
+
+      const blob = new Blob(['\uFEFF' + linhas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'relatorio-financeiro-RM_Reparotech.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('btnFiltrar').addEventListener('click', aplicarFiltro);
+    document.getElementById('btnLimpar').addEventListener('click', () => {
+      document.getElementById('dataInicio').value = '';
+      document.getElementById('dataFim').value = '';
+      aplicarFiltro();
+    });
+
+    document.getElementById('btnMesAtual').addEventListener('click', () => {
+      const hoje = new Date();
+      const y = hoje.getFullYear();
+      const m = String(hoje.getMonth() + 1).padStart(2, '0');
+      const ultimoDia = new Date(y, hoje.getMonth() + 1, 0).getDate();
+      document.getElementById('dataInicio').value = `${y}-${m}-01`;
+      document.getElementById('dataFim').value = `${y}-${m}-${String(ultimoDia).padStart(2, '0')}`;
+      aplicarFiltro();
+    });
+
+    document.getElementById('btnAnoAtual').addEventListener('click', () => {
+      const y = new Date().getFullYear();
+      document.getElementById('dataInicio').value = `${y}-01-01`;
+      document.getElementById('dataFim').value = `${y}-12-31`;
+      aplicarFiltro();
+    });
+
+    document.getElementById('btnExportarCSV').addEventListener('click', exportarCSV);
+
+    carregarDados();
+    aplicarFiltro();
+  </script>
+</body>
+</html>

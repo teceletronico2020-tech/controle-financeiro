@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle Financeiro - RM_Reparotech</title>
+  <!-- Tailwind CSS via CDN para layout responsivo e moderno -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#090d16',
+              card: '#111827',
+              cardHover: '#172033',
+              border: '#1f2937',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Scrollbar discreta para tema escuro */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Animações suaves */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+
+    /* Remove setas do input number */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Estilo do ícone de calendário no dark mode */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Cabeçalho Fixo -->
+  <header class="sticky top-0 z-30 bg-[#090d16]/85 backdrop-blur-md border-b border-gray-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo SVG RM_Reparotech -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-teal-500 to-blue-600 p-[1.5px] shadow-lg shadow-emerald-950/50 shrink-0">
+          <div class="w-full h-full rounded-[10px] bg-[#0f172a] flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </div>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white truncate">
+            Controle Financeiro
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-emerald-400/90 tracking-wide truncate">
+            RM_Reparotech
+          </p>
+        </div>
+      </div>
+      <a href="relatorio.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-medium transition">
+  Relatório por Período
+</a>
+
+      <!-- Botão Configurar Percentuais -->
+      <button
+        id="btnToggleConfig"
+        type="button"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-gray-900 hover:bg-gray-800 border border-gray-700/80 text-gray-200 transition active:scale-95 shrink-0"
+      >
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+        </svg>
+        <span id="configBadgeText">50/30/20%</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-5 space-y-5">
+
+    <!-- Painel de Configuração de Percentuais (Expansível) -->
+    <section id="configPanel" class="hidden animate-fade-in">
+      <div class="bg-[#111827] border border-amber-500/30 rounded-2xl p-4 sm:p-5 shadow-xl shadow-black/30">
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              Divisão Automática de Entradas
+            </h2>
+            <p class="text-xs text-gray-400 mt-0.5">
+              Defina quanto de cada entrada será separado automaticamente. A soma deve ser exatamente 100%.
+            </p>
+          </div>
+          <button
+            id="btnCloseConfig"
+            type="button"
+            class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 transition"
+            aria-label="Fechar configurações"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <!-- Contas -->
+          <div class="bg-gray-900/80 border border-blue-500/25 rounded-xl p-3">
+            <label for="pctContas" class="block text-xs font-medium text-blue-300 mb-1.5">
+              Contas / Essenciais (%)
+            </label>
+            <div class="relative">
+              <input
+                id="pctContas"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="50"
+                class="w-full bg-[#0b1120] border border-gray-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded-lg px-3 py-2 text-white font-semibold text-sm outline-none transition"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">%</span>
+            </div>
+          </div>
+
+          <!-- Investimentos -->
+          <div class="bg-gray-900/80 border border-emerald-500/25 rounded-xl p-3">
+            <label for="pctInvest" class="block text-xs font-medium text-emerald-300 mb-1.5">
+              Investimentos (%)
+            </label>
+            <div class="relative">
+              <input
+                id="pctInvest"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="30"
+                class="w-full bg-[#0b1120] border border-gray-700 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-lg px-3 py-2 text-white font-semibold text-sm outline-none transition"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">%</span>
+            </div>
+          </div>
+
+          <!-- Reserva de Emergência -->
+          <div class="bg-gray-900/80 border border-amber-500/25 rounded-xl p-3">
+            <label for="pctReserva" class="block text-xs font-medium text-amber-300 mb-1.5">
+              Reserva de Emergência (%)
+            </label>
+            <div class="relative">
+              <input
+                id="pctReserva"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                value="20"
+                class="w-full bg-[#0b1120] border border-gray-700 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-lg px-3 py-2 text-white font-semibold text-sm outline-none transition"
+              />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validação e Botão Salvar -->
+        <div class="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div id="pctValidationMsg" class="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
+            Soma atual: 100% (Válido)
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              id="btnResetPct"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-medium text-gray-300 hover:text-white bg-gray-800 hover:bg-gray-700 transition"
+            >
+              Padrão (50/30/20)
+            </button>
+            <button
+              id="btnSavePct"
+              type="button"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95 shadow-lg shadow-emerald-950/50"
+            >
+              Salvar Percentuais
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards de Resumo (Topo) -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      <!-- Saldo Atual -->
+      <div class="bg-gradient-to-br from-[#131c31] to-[#0f172a] border border-gray-700/80 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
+        <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-emerald-500/10 blur-xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">Saldo Atual</span>
+          <span class="w-8 h-8 rounded-lg bg-gray-800/80 flex items-center justify-center text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a2.25 2.25 0 0 0-2.25-2.25H15a3 3 0 1 1-6 0H5.25A2.25 2.25 0 0 0 3 12m18 0v6a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 18v-6m18 0V9M3 12V9m18 0a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 9m18 0V6a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 6v3" />
+            </svg>
+          </span>
+        </div>
+        <p id="cardSaldo" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">R$ 0,00</p>
+        <p id="cardSaldoSub" class="text-[11px] text-gray-400 mt-1">Entradas menos saídas</p>
+      </div>
+
+      <!-- Total de Entradas -->
+      <div class="bg-[#111827] border border-emerald-500/20 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-emerald-300/90 uppercase tracking-wider">Entradas</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" />
+            </svg>
+          </span>
+        </div>
+        <p id="cardEntradas" class="text-2xl sm:text-3xl font-bold text-emerald-400 tracking-tight">R$ 0,00</p>
+        <p id="cardEntradasCount" class="text-[11px] text-gray-400 mt-1">0 lançamentos</p>
+      </div>
+
+      <!-- Total de Saídas -->
+      <div class="bg-[#111827] border border-rose-500/20 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-rose-300/90 uppercase tracking-wider">Saídas</span>
+          <span class="w-8 h-8 rounded-lg bg-rose-500/15 flex items-center justify-center text-rose-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 4.5 15 15m0 0V8.25m0 11.25H8.25" />
+            </svg>
+          </span>
+        </div>
+        <p id="cardSaidas" class="text-2xl sm:text-3xl font-bold text-rose-400 tracking-tight">R$ 0,00</p>
+        <p id="cardSaidasCount" class="text-[11px] text-gray-400 mt-1">0 lançamentos</p>
+      </div>
+    </section>
+
+    <!-- Alocação Acumulada + Barra Visual Segmentada -->
+    <section class="bg-[#111827] border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <div>
+          <h2 class="text-sm sm:text-base font-semibold text-white">Alocação Acumulada das Entradas</h2>
+          <p class="text-xs text-gray-400">Quanto você deve separar em cada balde com base em todas as entradas registradas.</p>
+        </div>
+      </div>
+
+      <!-- Barra de Progresso Segmentada -->
+      <div class="space-y-2">
+        <div class="w-full h-3.5 bg-gray-800 rounded-full overflow-hidden flex p-0.5 gap-0.5">
+          <div id="barContas" class="h-full bg-blue-500 rounded-l-full transition-all duration-500" style="width: 50%;" title="Contas / Essenciais"></div>
+          <div id="barInvest" class="h-full bg-emerald-500 transition-all duration-500" style="width: 30%;" title="Investimentos"></div>
+          <div id="barReserva" class="h-full bg-amber-500 rounded-r-full transition-all duration-500" style="width: 20%;" title="Reserva de Emergência"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+            Contas (<strong id="legendContasPct" class="text-blue-300">50%</strong>)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            Investimentos (<strong id="legendInvestPct" class="text-emerald-300">30%</strong>)
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            Reserva (<strong id="legendReservaPct" class="text-amber-300">20%</strong>)
+          </span>
+        </div>
+      </div>
+
+      <!-- 3 Cards de Baldes -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Contas / Essenciais -->
+        <div class="bg-[#0b1120] border border-blue-500/25 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-blue-300 uppercase tracking-wide">Contas / Essenciais</p>
+            <p id="allocContas" class="text-lg sm:text-xl font-bold text-white mt-0.5">R$ 0,00</p>
+          </div>
+          <span id="allocContasPct" class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 text-xs font-bold">50%</span>
+        </div>
+
+        <!-- Investimentos -->
+        <div class="bg-[#0b1120] border border-emerald-500/25 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-emerald-300 uppercase tracking-wide">Investimentos</p>
+            <p id="allocInvest" class="text-lg sm:text-xl font-bold text-white mt-0.5">R$ 0,00</p>
+          </div>
+          <span id="allocInvestPct" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold">30%</span>
+        </div>
+
+        <!-- Reserva de Emergência -->
+        <div class="bg-[#0b1120] border border-amber-500/25 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-medium text-amber-300 uppercase tracking-wide">Reserva de Emergência</p>
+            <p id="allocReserva" class="text-lg sm:text-xl font-bold text-white mt-0.5">R$ 0,00</p>
+          </div>
+          <span id="allocReservaPct" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-bold">20%</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout Grid: Formulário + Histórico -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Formulário de Lançamento (Esquerda no Desktop) -->
+      <section class="lg:col-span-5 bg-[#111827] border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <h2 class="text-sm sm:text-base font-semibold text-white mb-4 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Novo Lançamento
+        </h2>
+
+        <form id="txForm" class="space-y-4">
+          <!-- Seletor de Tipo (Entrada / Saída) -->
+          <div class="grid grid-cols-2 gap-2 p-1 bg-[#0b1120] rounded-xl border border-gray-800">
+            <button
+              type="button"
+              id="btnTypeEntrada"
+              class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25" />
+              </svg>
+              Entrada
+            </button>
+            <button
+              type="button"
+              id="btnTypeSaida"
+              class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-gray-400 hover:text-white"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 4.5 15 15m0 0V8.25m0 11.25H8.25" />
+              </svg>
+              Saída
+            </button>
+          </div>
+
+          <!-- Descrição -->
+          <div>
+            <label for="txDesc" class="block text-xs font-medium text-gray-300 mb-1.5">Descrição</label>
+            <input
+              id="txDesc"
+              type="text"
+              required
+              placeholder="Ex.: Salário, Freelance, Energia, Mercado"
+              class="w-full bg-[#0b1120] border border-gray-700/90 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition"
+            />
+          </div>
+
+          <!-- Valor (R$) -->
+          <div>
+            <label for="txAmount" class="block text-xs font-medium text-gray-300 mb-1.5">Valor (R$)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400">R$</span>
+              <input
+                id="txAmount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                placeholder="0,00"
+                class="w-full bg-[#0b1120] border border-gray-700/90 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl pl-10 pr-3.5 py-2.5 text-base font-bold text-white placeholder-gray-500 outline-none transition"
+              />
+            </div>
+
+            <!-- Prévia em tempo real da divisão (apenas para Entrada) -->
+            <div id="liveSplitPreview" class="hidden mt-2.5 p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/20 animate-fade-in">
+              <p class="text-[11px] font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" />
+                </svg>
+                Prévia de separação desta entrada:
+              </p>
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-[#0b1120]/90 rounded-lg p-2 border border-blue-500/20">
+                  <span id="prevContasLabel" class="block text-[10px] text-blue-300">Contas (50%)</span>
+                  <span id="prevContasVal" class="block text-xs font-bold text-white mt-0.5">R$ 0,00</span>
+                </div>
+                <div class="bg-[#0b1120]/90 rounded-lg p-2 border border-emerald-500/20">
+                  <span id="prevInvestLabel" class="block text-[10px] text-emerald-300">Invest. (30%)</span>
+                  <span id="prevInvestVal" class="block text-xs font-bold text-white mt-0.5">R$ 0,00</span>
+                </div>
+                <div class="bg-[#0b1120]/90 rounded-lg p-2 border border-amber-500/20">
+                  <span id="prevReservaLabel" class="block text-[10px] text-amber-300">Reserva (20%)</span>
+                  <span id="prevReservaVal" class="block text-xs font-bold text-white mt-0.5">R$ 0,00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Categoria e Data -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="txCategory" class="block text-xs font-medium text-gray-300 mb-1.5">Categoria</label>
+              <select
+                id="txCategory"
+                class="w-full bg-[#0b1120] border border-gray-700/90 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none transition"
+              ></select>
+            </div>
+            <div>
+              <label for="txDate" class="block text-xs font-medium text-gray-300 mb-1.5">Data</label>
+              <input
+                id="txDate"
+                type="date"
+                required
+                class="w-full bg-[#0b1120] border border-gray-700/90 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none transition"
+              />
+            </div>
+          </div>
+
+          <!-- Botão Salvar Lançamento -->
+          <button
+            type="submit"
+            id="btnSubmitTx"
+            class="w-full py-3 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-500 transition active:scale-[0.98] shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            Adicionar Entrada
+          </button>
+        </form>
+      </section>
+
+      <!-- Histórico de Lançamentos (Direita no Desktop) -->
+      <section class="lg:col-span-7 bg-[#111827] border border-gray-800 rounded-2xl p-4 sm:p-5 shadow-lg flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+            Histórico de Lançamentos
+          </h2>
+
+          <!-- Filtros -->
+          <div class="inline-flex bg-[#0b1120] p-1 rounded-xl border border-gray-800 self-start sm:self-auto">
+            <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-800 text-white transition">Todos</button>
+            <button type="button" data-filter="entrada" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-emerald-300 transition">Entradas</button>
+            <button type="button" data-filter="saida" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-rose-300 transition">Saídas</button>
+          </div>
+        </div>
+
+        <!-- Lista -->
+        <div id="txList" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+          <!-- Renderizado via JS -->
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="emptyState" class="hidden py-12 text-center">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gray-800/70 flex items-center justify-center text-gray-500 mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+            </svg>
+          </div>
+          <p class="text-sm font-medium text-gray-300">Nenhum lançamento encontrado</p>
+          <p class="text-xs text-gray-500 mt-1">Adicione uma entrada ou saída no formulário ao lado.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Rodapé com Utilitários -->
+    <footer class="pt-4 pb-8 border-t border-gray-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-xs text-gray-500 text-center sm:text-left">
+        <span class="font-semibold text-gray-400">RM_Reparotech</span> • Dados salvos localmente neste dispositivo.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button
+          id="btnExportCSV"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-200 transition active:scale-95"
+        >
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Exportar CSV
+        </button>
+
+        <button
+          id="btnExportJSON"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-gray-900 hover:bg-gray-800 border border-gray-700 text-gray-200 transition active:scale-95"
+        >
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75 22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3-4.5 16.5" />
+          </svg>
+          Backup JSON
+        </button>
+
+        <button
+          id="btnClearAll"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-rose-950/40 hover:bg-rose-900/50 border border-rose-500/30 text-rose-300 transition active:scale-95"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+          </svg>
+          Limpar Dados
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Modal Customizado de Confirmação (sem alert/confirm nativo) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-[#111827] border border-gray-700 rounded-2xl p-5 shadow-2xl animate-fade-in">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold text-white">Confirmar ação</h3>
+          <p id="modalMessage" class="text-xs text-gray-400 mt-1">Tem certeza que deseja continuar?</p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button
+          id="modalCancelBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-800 hover:bg-gray-700 text-gray-200 transition"
+        >
+          Cancelar
+        </button>
+        <button
+          id="modalConfirmBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition"
+        >
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gray-900 border border-emerald-500/40 text-xs sm:text-sm font-medium text-emerald-300 shadow-2xl animate-fade-in">
+    Salvo com sucesso!
+  </div>
+
+  <script>
+    // =========================================================================
+    // Chaves de armazenamento no localStorage
+    // =========================================================================
+    const STORAGE_KEYS = {
+      TRANSACTIONS: 'rm_reparotech_cf_transactions_v1',
+      SETTINGS: 'rm_reparotech_cf_settings_v1',
+    };
+
+    // Categorias por tipo
+    const CATEGORIES = {
+      entrada: ['Salário', 'Extra / Freelance', 'Renda / Vendas', 'Outros'],
+      saida: ['Contas', 'Alimentação', 'Transporte', 'Lazer', 'Investimento', 'Outros'],
+    };
+
+    // Formatador de moeda em Reais (BRL)
+    const brlFormatter = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
+
+    function formatBRL(value) {
+      return brlFormatter.format(Number(value) || 0);
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    // =========================================================================
+    // Estado da Aplicação
+    // =========================================================================
+    let state = {
+      transactions: [],
+      settings: {
+        contas: 50,
+        investimentos: 30,
+        reserva: 20,
+      },
+      currentType: 'entrada',
+      currentFilter: 'all',
+    };
+
+    let modalCallback = null;
+
+    // =========================================================================
+    // Persistência (localStorage)
+    // =========================================================================
+    function loadState() {
+      try {
+        const savedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
+        if (savedTx) {
+          state.transactions = JSON.parse(savedTx);
+        }
+        const savedSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (savedSettings) {
+          const parsed = JSON.parse(savedSettings);
+          const sum = Number(parsed.contas) + Number(parsed.investimentos) + Number(parsed.reserva);
+          if (sum === 100) {
+            state.settings = {
+              contas: Number(parsed.contas),
+              investimentos: Number(parsed.investimentos),
+              reserva: Number(parsed.reserva),
+            };
+          }
+        }
+      } catch (err) {
+        console.error('Erro ao carregar dados do localStorage:', err);
+      }
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
+      } catch (err) {
+        console.error('Erro ao salvar lançamentos:', err);
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      } catch (err) {
+        console.error('Erro ao salvar configurações:', err);
+      }
+    }
+
+    // =========================================================================
+    // UI Helpers (Toast e Modal de Confirmação)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = isError
+        ? 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gray-900 border border-rose-500/40 text-xs sm:text-sm font-medium text-rose-300 shadow-2xl animate-fade-in'
+        : 'fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-gray-900 border border-emerald-500/40 text-xs sm:text-sm font-medium text-emerald-300 shadow-2xl animate-fade-in';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      modalCallback = null;
+    }
+
+    // =========================================================================
+    // Atualização de Categorias e Prévia em Tempo Real
+    // =========================================================================
+    function populateCategories() {
+      const select = document.getElementById('txCategory');
+      const list = CATEGORIES[state.currentType];
+      select.innerHTML = list.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+    }
+
+    function setFormType(type) {
+      state.currentType = type;
+      const btnEntrada = document.getElementById('btnTypeEntrada');
+      const btnSaida = document.getElementById('btnTypeSaida');
+      const btnSubmit = document.getElementById('btnSubmitTx');
+
+      if (type === 'entrada') {
+        btnEntrada.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow';
+        btnSaida.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-gray-400 hover:text-white';
+        btnSubmit.className = 'w-full py-3 rounded-xl font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-500 transition active:scale-[0.98] shadow-lg shadow-emerald-950/60 flex items-center justify-center gap-2';
+        btnSubmit.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+          Adicionar Entrada
+        `;
+      } else {
+        btnSaida.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-rose-600 text-white shadow';
+        btnEntrada.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 text-gray-400 hover:text-white';
+        btnSubmit.className = 'w-full py-3 rounded-xl font-semibold text-sm text-white bg-rose-600 hover:bg-rose-500 transition active:scale-[0.98] shadow-lg shadow-rose-950/60 flex items-center justify-center gap-2';
+        btnSubmit.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+          Adicionar Saída
+        `;
+      }
+
+      populateCategories();
+      updateLiveSplitPreview();
+    }
+
+    function updateLiveSplitPreview() {
+      const previewBox = document.getElementById('liveSplitPreview');
+      const rawVal = parseFloat(document.getElementById('txAmount').value);
+
+      if (state.currentType === 'entrada' && !isNaN(rawVal) && rawVal > 0) {
+        const { contas, investimentos, reserva } = state.settings;
+        document.getElementById('prevContasLabel').textContent = `Contas (${contas}%)`;
+        document.getElementById('prevInvestLabel').textContent = `Invest. (${investimentos}%)`;
+        document.getElementById('prevReservaLabel').textContent = `Reserva (${reserva}%)`;
+
+        document.getElementById('prevContasVal').textContent = formatBRL(rawVal * (contas / 100));
+        document.getElementById('prevInvestVal').textContent = formatBRL(rawVal * (investimentos / 100));
+        document.getElementById('prevReservaVal').textContent = formatBRL(rawVal * (reserva / 100));
+
+        previewBox.classList.remove('hidden');
+      } else {
+        previewBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // Configuração de Percentuais
+    // =========================================================================
+    function syncConfigInputs() {
+      document.getElementById('pctContas').value = state.settings.contas;
+      document.getElementById('pctInvest').value = state.settings.investimentos;
+      document.getElementById('pctReserva').value = state.settings.reserva;
+      validatePctInputs();
+    }
+
+    function validatePctInputs() {
+      const c = parseInt(document.getElementById('pctContas').value, 10) || 0;
+      const i = parseInt(document.getElementById('pctInvest').value, 10) || 0;
+      const r = parseInt(document.getElementById('pctReserva').value, 10) || 0;
+      const total = c + i + r;
+
+      const msgEl = document.getElementById('pctValidationMsg');
+      const btnSave = document.getElementById('btnSavePct');
+
+      if (total === 100 && c >= 0 && i >= 0 && r >= 0) {
+        msgEl.className = 'text-xs font-medium text-emerald-400 flex items-center gap-1.5';
+        msgEl.textContent = `Soma atual: 100% (Pronto para salvar)`;
+        btnSave.disabled = false;
+      } else {
+        msgEl.className = 'text-xs font-medium text-amber-400 flex items-center gap-1.5';
+        const diff = 100 - total;
+        const hint = diff > 0 ? `faltam ${diff}%` : `passou ${Math.abs(diff)}%`;
+        msgEl.textContent = `Soma atual: ${total}% — deve ser 100% (${hint}).`;
+        btnSave.disabled = true;
+      }
+    }
+
+    // =========================================================================
+    // Renderização do Painel e Histórico
+    // =========================================================================
+    function render() {
+      let totalEntradas = 0;
+      let totalSaidas = 0;
+      let countEntradas = 0;
+      let countSaidas = 0;
+      let allocContas = 0;
+      let allocInvest = 0;
+      let allocReserva = 0;
+
+      for (const tx of state.transactions) {
+        const val = Number(tx.amount) || 0;
+        if (tx.type === 'entrada') {
+          totalEntradas += val;
+          countEntradas++;
+          // Soma os valores calculados no momento da entrada (ou fallback nos percentuais atuais)
+          const split = tx.split || {
+            contas: val * (state.settings.contas / 100),
+            investimentos: val * (state.settings.investimentos / 100),
+            reserva: val * (state.settings.reserva / 100),
+          };
+          allocContas += split.contas;
+          allocInvest += split.investimentos;
+          allocReserva += split.reserva;
+        } else {
+          totalSaidas += val;
+          countSaidas++;
+        }
+      }
+
+      const saldo = totalEntradas - totalSaidas;
+
+      // Atualiza cards de topo
+      const saldoEl = document.getElementById('cardSaldo');
+      saldoEl.textContent = formatBRL(saldo);
+      saldoEl.className = saldo < 0
+        ? 'text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight'
+        : 'text-2xl sm:text-3xl font-extrabold text-white tracking-tight';
+
+      document.getElementById('cardEntradas').textContent = formatBRL(totalEntradas);
+      document.getElementById('cardEntradasCount').textContent = `${countEntradas} ${countEntradas === 1 ? 'lançamento' : 'lançamentos'}`;
+      document.getElementById('cardSaidas').textContent = formatBRL(totalSaidas);
+      document.getElementById('cardSaidasCount').textContent = `${countSaidas} ${countSaidas === 1 ? 'lançamento' : 'lançamentos'}`;
+
+      // Atualiza badge de configuração
+      const { contas, investimentos, reserva } = state.settings;
+      document.getElementById('configBadgeText').textContent = `${contas}/${investimentos}/${reserva}%`;
+
+      // Atualiza barra visual segmentada (proporção dos percentuais configurados ou acumulados)
+      const totalAlloc = allocContas + allocInvest + allocReserva;
+      const barC = totalAlloc > 0 ? (allocContas / totalAlloc) * 100 : contas;
+      const barI = totalAlloc > 0 ? (allocInvest / totalAlloc) * 100 : investimentos;
+      const barR = totalAlloc > 0 ? (allocReserva / totalAlloc) * 100 : reserva;
+
+      document.getElementById('barContas').style.width = `${barC}%`;
+      document.getElementById('barInvest').style.width = `${barI}%`;
+      document.getElementById('barReserva').style.width = `${barR}%`;
+
+      document.getElementById('legendContasPct').textContent = `${contas}%`;
+      document.getElementById('legendInvestPct').textContent = `${investimentos}%`;
+      document.getElementById('legendReservaPct').textContent = `${reserva}%`;
+
+      // Atualiza cards de alocação
+      document.getElementById('allocContas').textContent = formatBRL(allocContas);
+      document.getElementById('allocInvest').textContent = formatBRL(allocInvest);
+      document.getElementById('allocReserva').textContent = formatBRL(allocReserva);
+
+      document.getElementById('allocContasPct').textContent = `${contas}%`;
+      document.getElementById('allocInvestPct').textContent = `${investimentos}%`;
+      document.getElementById('allocReservaPct').textContent = `${reserva}%`;
+
+      // Atualiza lista de histórico
+      const listEl = document.getElementById('txList');
+      const emptyEl = document.getElementById('emptyState');
+
+      const filtered = state.transactions
+        .filter(tx => state.currentFilter === 'all' || tx.type === state.currentFilter)
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return b.createdAt - a.createdAt;
+        });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        listEl.innerHTML = filtered.map(tx => {
+          const isEntrada = tx.type === 'entrada';
+          const badgeColor = isEntrada
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/20'
+            : 'bg-rose-500/15 text-rose-400 border-rose-500/20';
+          const valueColor = isEntrada ? 'text-emerald-400' : 'text-rose-400';
+          const sign = isEntrada ? '+' : '-';
+
+          let splitHtml = '';
+          if (isEntrada && tx.split) {
+            splitHtml = `
+              <div class="mt-2 pt-2 border-t border-gray-800/80 flex flex-wrap gap-1.5 text-[10px] sm:text-[11px]">
+                <span class="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-300 border border-blue-500/20">
+                  Contas: ${formatBRL(tx.split.contas)}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  Inv.: ${formatBRL(tx.split.investimentos)}
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                  Reserva: ${formatBRL(tx.split.reserva)}
+                </span>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="bg-[#0b1120] hover:bg-[#0f172a] border border-gray-800/90 rounded-xl p-3.5 transition animate-fade-in">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-sm font-semibold text-white truncate">${escapeHTML(tx.description)}</span>
+                    <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border ${badgeColor}">
+                      ${escapeHTML(tx.category)}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-gray-500 mt-0.5">${formatDateBR(tx.date)}</p>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-sm sm:text-base font-bold ${valueColor} whitespace-nowrap">
+                    ${sign} ${formatBRL(tx.amount)}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="requestDeleteTx('${tx.id}')"
+                    class="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition"
+                    title="Excluir lançamento"
+                    aria-label="Excluir lançamento"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              ${splitHtml}
+            </article>
+          `;
+        }).join('');
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // Ações CRUD
+    // =========================================================================
+    function addTransaction(e) {
+      e.preventDefault();
+      const desc = document.getElementById('txDesc').value.trim();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const category = document.getElementById('txCategory').value;
+      const date = document.getElementById('txDate').value || getTodayISO();
+
+      if (!desc || isNaN(amount) || amount <= 0) {
+        showToast('Preencha uma descrição e um valor maior que zero.', true);
+        return;
+      }
+
+      const newTx = {
+        id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        type: state.currentType,
+        description: desc,
+        amount: amount,
+        category: category,
+        date: date,
+        createdAt: Date.now(),
+      };
+
+      if (state.currentType === 'entrada') {
+        newTx.split = {
+          contas: amount * (state.settings.contas / 100),
+          investimentos: amount * (state.settings.investimentos / 100),
+          reserva: amount * (state.settings.reserva / 100),
+          rates: { ...state.settings },
+        };
+      }
+
+      state.transactions.push(newTx);
+      saveTransactions();
+
+      // Limpa campos principais
+      document.getElementById('txDesc').value = '';
+      document.getElementById('txAmount').value = '';
+      updateLiveSplitPreview();
+      render();
+      showToast(state.currentType === 'entrada' ? 'Entrada adicionada e dividida!' : 'Saída registrada!');
+    }
+
+    window.requestDeleteTx = function (id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      openConfirmModal(
+        'Excluir lançamento',
+        `Deseja excluir "${tx.description}" (${formatBRL(tx.amount)})?`,
+        () => {
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          saveTransactions();
+          render();
+          showToast('Lançamento excluído.');
+        }
+      );
+    };
+
+    // =========================================================================
+    // Exportação (CSV / JSON)
+    // =========================================================================
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      if (state.transactions.length === 0) {
+        showToast('Não há lançamentos para exportar.', true);
+        return;
+      }
+
+      // Cabeçalho otimizado para Excel em português (BR) e LibreOffice Calc
+      const header = [
+        'Data',
+        'Tipo',
+        'Descrição',
+        'Valor (R$)',
+        'Contas (R$)',
+        'Investimentos (R$)',
+        'Reserva de Emergência (R$)'
+      ].join(';');
+
+      const rows = state.transactions.map(tx => {
+        const tipoLabel = tx.type === 'entrada' ? 'Entrada' : 'Saída';
+        const val = Number(tx.amount || 0).toFixed(2).replace('.', ',');
+        const c = tx.split ? Number(tx.split.contas || 0).toFixed(2).replace('.', ',') : '0,00';
+        const i = tx.split ? Number(tx.split.investimentos || 0).toFixed(2).replace('.', ',') : '0,00';
+        const r = tx.split ? Number(tx.split.reserva || 0).toFixed(2).replace('.', ',') : '0,00';
+        const desc = `"${String(tx.description).replace(/"/g, '""')}"`;
+        return [formatDateBR(tx.date), tipoLabel, desc, val, c, i, r].join(';');
+      });
+
+      // BOM UTF-8 (\uFEFF) garante acentuação correta ao abrir direto no Excel
+      const csv = '\uFEFF' + [header, ...rows].join('\r\n');
+      downloadFile(`controle-financeiro-RM_Reparotech-${getTodayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('Planilha CSV (Excel) exportada!');
+    }
+
+    function exportJSON() {
+      const backup = {
+        app: 'Controle Financeiro - RM_Reparotech',
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        transactions: state.transactions,
+      };
+      downloadFile(
+        `backup-financeiro-RM_Reparotech-${getTodayISO()}.json`,
+        JSON.stringify(backup, null, 2),
+        'application/json'
+      );
+      showToast('Backup JSON exportado!');
+    }
+
+    // =========================================================================
+    // Inicialização e Eventos
+    // =========================================================================
+    function init() {
+      loadState();
+      document.getElementById('txDate').value = getTodayISO();
+      setFormType('entrada');
+      syncConfigInputs();
+      render();
+
+      // Eventos do formulário
+      document.getElementById('btnTypeEntrada').addEventListener('click', () => setFormType('entrada'));
+      document.getElementById('btnTypeSaida').addEventListener('click', () => setFormType('saida'));
+      document.getElementById('txAmount').addEventListener('input', updateLiveSplitPreview);
+      document.getElementById('txForm').addEventListener('submit', addTransaction);
+
+      // Eventos do painel de percentuais
+      const configPanel = document.getElementById('configPanel');
+      document.getElementById('btnToggleConfig').addEventListener('click', () => {
+        configPanel.classList.toggle('hidden');
+        syncConfigInputs();
+      });
+      document.getElementById('btnCloseConfig').addEventListener('click', () => {
+        configPanel.classList.add('hidden');
+      });
+
+      ['pctContas', 'pctInvest', 'pctReserva'].forEach(id => {
+        document.getElementById(id).addEventListener('input', validatePctInputs);
+      });
+
+      document.getElementById('btnResetPct').addEventListener('click', () => {
+        document.getElementById('pctContas').value = 50;
+        document.getElementById('pctInvest').value = 30;
+        document.getElementById('pctReserva').value = 20;
+        validatePctInputs();
+      });
+
+      document.getElementById('btnSavePct').addEventListener('click', () => {
+        const c = parseInt(document.getElementById('pctContas').value, 10) || 0;
+        const i = parseInt(document.getElementById('pctInvest').value, 10) || 0;
+        const r = parseInt(document.getElementById('pctReserva').value, 10) || 0;
+        if (c + i + r !== 100) return;
+
+        state.settings = { contas: c, investimentos: i, reserva: r };
+        saveSettings();
+        updateLiveSplitPreview();
+        render();
+        configPanel.classList.add('hidden');
+        showToast(`Divisão atualizada para ${c}% / ${i}% / ${r}%!`);
+      });
+
+      // Eventos de filtro
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => {
+            b.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-400 hover:text-white transition';
+          });
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-800 text-white transition';
+          render();
+        });
+      });
+
+      // Eventos de rodapé
+      document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+      document.getElementById('btnExportJSON').addEventListener('click', exportJSON);
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (state.transactions.length === 0) {
+          showToast('Não há dados para limpar.', true);
+          return;
+        }
+        openConfirmModal(
+          'Limpar todos os dados',
+          'Todos os lançamentos salvos serão removidos permanentemente. Deseja continuar?',
+          () => {
+            state.transactions = [];
+            saveTransactions();
+            render();
+            showToast('Todos os dados foram limpos.');
+          }
+        );
+      });
+
+      // Eventos do modal de confirmação
+      document.getElementById('modalCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+        if (typeof modalCallback === 'function') modalCallback();
+        closeConfirmModal();
+      });
+      document.getElementById('confirmModal').addEventListener('click', e => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
